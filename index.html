@@ -8,42 +8,165 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#f0f4f9;
+  /* ── 5-colour palette: Slate · Indigo · Amber · Rose · White ── */
+  --bg:#f1f5f9;
   --surface:#ffffff;
-  --surface2:#f5f8fc;
-  --surface3:#eaf1fa;
-  --border:#dde6f0;
-  --border-light:#eef3f9;
-  --accent:#2563eb;
-  --accent-light:#eff6ff;
-  --accent-mid:#bfdbfe;
-  --warn:#d97706;
-  --danger:#dc2626;
-  --success:#059669;
-  --text:#0f172a;
-  --text2:#334155;
-  --muted:#64748b;
-  --muted-light:#94a3b8;
-  --paid-clr:#059669;
+  --surface2:#f8fafc;
+  --surface3:#f1f5f9;
+  --border:#e2e8f0;
+  --border-light:#f1f5f9;
+
+  --accent:#4f46e5;          /* Indigo-600  – primary action */
+  --accent-light:#eef2ff;    /* Indigo-50   – subtle bg     */
+  --accent-mid:#c7d2fe;      /* Indigo-200  – border tint   */
+
+  --warn:#ca8a04;            /* Amber-600   – planned/warn  */
+  --warn-light:#fefce8;      /* Amber-50                    */
+
+  --danger:#e11d48;          /* Rose-600    – overdue/urgent*/
+  --danger-light:#fff1f2;    /* Rose-50                     */
+
+  --success:#0f766e;         /* Teal-700    – paid (neutral)*/
+
+  --text:#0f172a;            /* Slate-900                   */
+  --text2:#334155;           /* Slate-700                   */
+  --muted:#64748b;           /* Slate-500                   */
+  --muted-light:#94a3b8;     /* Slate-400                   */
+
   --sidebar-w:224px;
-  --shadow-sm:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
-  --shadow:0 4px 12px rgba(15,23,42,.08),0 2px 4px rgba(15,23,42,.04);
-  --shadow-lg:0 10px 30px rgba(15,23,42,.1),0 4px 8px rgba(15,23,42,.06);
+  --shadow-sm:0 1px 3px rgba(15,23,42,.05),0 1px 2px rgba(15,23,42,.04);
+  --shadow:0 4px 12px rgba(15,23,42,.07),0 2px 4px rgba(15,23,42,.04);
 }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;overflow-x:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:#1e293b;display:flex;flex-direction:column;z-index:100;padding:0 0 20px;box-shadow:4px 0 24px rgba(0,0,0,.12)}
+.logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.logo-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#4f46e5);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-bottom:12px;box-shadow:0 4px 12px rgba(99,102,241,.35)}
+.logo-title{font-size:14px;font-weight:700;color:#f8fafc;letter-spacing:-.2px}
+.logo-sub{font-size:10.5px;color:rgba(255,255,255,.35);margin-top:3px;letter-spacing:.2px}
+nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-section{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.25);padding:12px 8px 5px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.52);transition:all .15s;border:1px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.88)}
+.nav-item.active{background:rgba(99,102,241,.2);color:#a5b4fc;font-weight:600;border-color:rgba(99,102,241,.3)}
+.nav-icon{font-size:14px;width:18px;text-align:center;opacity:.85}
+.sidebar-footer{padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:rgba(255,255,255,.3);letter-spacing:.1px}
+
+/* ── PULSE DOT ── */
+.update-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#34d399;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── MAIN LAYOUT ── */
+.main{margin-left:var(--sidebar-w);padding:28px 32px;min-height:100vh}
+.page{display:none}.page.active{display:block;animation:fadeUp .22s ease}
+.page-header{margin-bottom:24px;display:flex;align-items:flex-end;justify-content:space-between}
+.page-eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.4px;color:var(--accent);margin-bottom:5px;opacity:.8}
+.page-title{font-size:23px;font-weight:800;color:var(--text);letter-spacing:-.5px}
+.page-subtitle{font-size:12px;color:var(--muted);margin-top:4px}
+.header-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;background:var(--surface);border:1px solid var(--border);border-radius:20px;font-size:11px;color:var(--muted);box-shadow:var(--shadow-sm)}
+
+/* ── FILTER BAR ── */
+.filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-bottom:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;box-shadow:var(--shadow-sm)}
+.filter-bar-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted-light);margin-right:4px}
+.filter-select{padding:6px 10px;border-radius:7px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;outline:none;min-width:110px;transition:border-color .15s}
+.filter-select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.filter-refresh-btn{margin-left:auto;padding:7px 16px;border-radius:7px;border:1px solid var(--accent-mid);background:var(--accent-light);color:var(--accent);font-family:'Inter',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.filter-refresh-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 2px 8px rgba(79,70,229,.25)}
+.filter-refresh-btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ── CHARTS ── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;box-shadow:var(--shadow-sm)}
+.chart-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.1px;color:var(--muted);margin-bottom:16px}
+
+/* ── TABLE CARD ── */
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:22px;box-shadow:var(--shadow-sm)}
+.table-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2)}
+.table-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--text2)}
+.filter-btn{padding:5px 12px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--accent);background:var(--accent-light);font-weight:600}
+.search-input{padding:6px 11px;border-radius:7px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;font-size:12px;width:180px;outline:none;transition:border-color .15s}
+.search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse;table-layout:auto}
+thead th{padding:9px 13px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);background:var(--surface3);border-bottom:1px solid var(--border);white-space:nowrap}
+thead th.th-amt{text-align:right}
+tbody tr{border-bottom:1px solid var(--border-light);transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#f8f9ff}
+tbody td{padding:10px 13px;font-size:12px;vertical-align:middle;color:var(--text2)}
+tbody td.amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;font-size:12px}
+tbody td.center{text-align:center}
+thead th{white-space:nowrap}
+tbody td{white-space:nowrap}
+tbody td.wrap{white-space:normal;min-width:160px;max-width:220px}
+
+/* ── TOTAL ROW — HIGHLIGHTED ── */
+tr.total-row td{
+  background:linear-gradient(90deg,#eef2ff 0%,#f5f3ff 100%);
+  border-top:2px solid var(--accent-mid) !important;
+  border-bottom:2px solid var(--accent-mid) !important;
+}
+tr.total-row td.total-label{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);padding-left:16px
+}
+tr.total-row td.total-amt{
+  font-size:14px;font-weight:800;text-align:right;padding-right:16px;letter-spacing:-.3px
+}
+tr.total-row td.total-amt.amt-total{color:var(--text)}
+tr.total-row td.total-amt.amt-paid{color:var(--danger)}
+tr.total-row td.total-amt.amt-pending{color:var(--accent)}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.2px}
+.badge-paid{background:#ccfbf1;color:#0f766e}
+.badge-pending{background:var(--accent-light);color:#3730a3}
+.badge-overdue{background:var(--danger-light);color:#9f1239}
+.badge-blocked{background:#f1f5f9;color:#475569}
+.badge-duesoon{background:var(--warn-light);color:#92400e}
+
+/* ── AGING ── */
+.aging-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.aging-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:center;box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s}
+.aging-card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.aging-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.9px}
+.aging-val{font-size:19px;font-weight:800;margin:10px 0 4px;letter-spacing:-.3px}
+.aging-count{font-size:11px;color:var(--muted)}
+
+/* ── TABLE CELL TYPES ── */
+.tbl-supplier{min-width:150px;white-space:normal!important;font-weight:600;font-size:12px;color:var(--text)}
+.tbl-inv{font-family:monospace;font-size:11px;color:var(--muted)}
+.tbl-date{font-size:11.5px;color:var(--text2);letter-spacing:.2px}
+.tbl-note{font-size:11px;color:var(--muted);white-space:normal;min-width:140px;max-width:200px}
+.tbl-aging{font-size:11.5px;font-weight:600}
+.tbl-month span{background:var(--accent-light);color:var(--accent);padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+
+/* ── LOADING ── */
+.loading{display:flex;align-items:center;justify-content:center;height:200px;color:var(--muted);font-size:13px;gap:10px}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;overflow-x:hidden}
 
 /* ── SIDEBAR ── */
 .sidebar{position:fixed;top:0;left:0;width:var(--sidebar-w);height:100vh;background:#0f172a;display:flex;flex-direction:column;z-index:100;padding:0 0 20px;box-shadow:4px 0 20px rgba(0,0,0,.15)}
 .logo{padding:22px 18px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
-.logo-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-bottom:12px;box-shadow:0 4px 12px rgba(59,130,246,.4)}
+.logo-avatar{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#6366f1,#3730a3);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;margin-bottom:12px;box-shadow:0 4px 12px rgba(59,130,246,.4)}
 .logo-title{font-size:14px;font-weight:700;color:#f8fafc;letter-spacing:-.2px}
 .logo-sub{font-size:10.5px;color:rgba(255,255,255,.38);margin-top:3px;letter-spacing:.2px}
 nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
 .nav-section{font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,.28);padding:12px 8px 5px}
 .nav-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.55);transition:all .15s;border:1px solid transparent}
 .nav-item:hover{background:rgba(255,255,255,.07);color:rgba(255,255,255,.9)}
-.nav-item.active{background:rgba(59,130,246,.18);color:#93c5fd;font-weight:600;border-color:rgba(59,130,246,.25)}
+.nav-item.active{background:rgba(59,130,246,.18);color:#a5b4fc;font-weight:600;border-color:rgba(59,130,246,.25)}
 .nav-icon{font-size:14px;width:18px;text-align:center;opacity:.9}
 .sidebar-footer{padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);font-size:10.5px;color:rgba(255,255,255,.32);letter-spacing:.1px}
 
@@ -101,7 +224,7 @@ tbody td.wrap{white-space:normal;min-width:160px;max-width:220px}
 
 /* ── TOTAL ROW — HIGHLIGHTED ── */
 tr.total-row td{
-  background:linear-gradient(90deg,#eff6ff 0%,#f0f9ff 100%);
+  background:linear-gradient(90deg,#eef2ff 0%,#f0f9ff 100%);
   border-top:2px solid var(--accent-mid) !important;
   border-bottom:2px solid var(--accent-mid) !important;
 }
@@ -112,14 +235,14 @@ tr.total-row td.total-amt{
   font-size:14px;font-weight:800;text-align:right;padding-right:16px;letter-spacing:-.3px
 }
 tr.total-row td.total-amt.amt-total{color:var(--text)}
-tr.total-row td.total-amt.amt-paid{color:#dc2626}
+tr.total-row td.total-amt.amt-paid{color:#e11d48}
 tr.total-row td.total-amt.amt-pending{color:var(--accent)}
 
 /* ── BADGES ── */
 .badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.2px}
 .badge-paid{background:#d1fae5;color:#065f46}
-.badge-pending{background:#dbeafe;color:#1e40af}
-.badge-overdue{background:#fee2e2;color:#991b1b}
+.badge-pending{background:#eef2ff;color:#3730a3}
+.badge-overdue{background:#fff1f2;color:#9f1239}
 .badge-blocked{background:#e2e8f0;color:#475569}
 .badge-duesoon{background:#fef3c7;color:#92400e}
 
@@ -567,10 +690,10 @@ function renderOverview(data){
   var plannedCount=data.filter(function(d){return d.priority.indexOf('Planned')>=0&&d.status!=='Paid';}).length;
   var considerCount=data.filter(function(d){return d.priority.indexOf('Consider')>=0&&d.status!=='Paid';}).length;
   document.getElementById('execKpiGrid').innerHTML=[
-    {label:'Total AP Outstanding',icon:'💰',border:'#2563eb',bg:'linear-gradient(135deg,#2563eb,#1d4ed8)',value:fmtK(totalAP),pct:null,meta:pendingCount+' invoices · '+suppliers.length+' suppliers',color:'#fff',heroCard:true},
-    {label:'Urgent — Action Required',icon:'🚨',border:'#dc2626',bg:'#fff',value:fmtK(urgentAmt),pct:totalAP>0?(urgentAmt/totalAP*100).toFixed(1)+'%':null,meta:urgentCount+' invoices',color:'#dc2626',heroCard:false},
-    {label:'Planned — Due Soon',icon:'📋',border:'#d97706',bg:'#fff',value:fmtK(plannedAmt),pct:totalAP>0?(plannedAmt/totalAP*100).toFixed(1)+'%':null,meta:plannedCount+' invoices',color:'#d97706',heroCard:false},
-    {label:'Consider — Under Review',icon:'💡',border:'#059669',bg:'#fff',value:fmtK(considerAmt),pct:totalAP>0?(considerAmt/totalAP*100).toFixed(1)+'%':null,meta:considerCount+' invoices',color:'#059669',heroCard:false}
+    {label:'Total AP Outstanding',icon:'💰',border:'#4f46e5',bg:'linear-gradient(135deg,#4f46e5,#3730a3)',value:fmtK(totalAP),pct:null,meta:pendingCount+' invoices · '+suppliers.length+' suppliers',color:'#fff',heroCard:true},
+    {label:'Urgent — Action Required',icon:'🚨',border:'#e11d48',bg:'#fff',value:fmtK(urgentAmt),pct:totalAP>0?(urgentAmt/totalAP*100).toFixed(1)+'%':null,meta:urgentCount+' invoices',color:'#e11d48',heroCard:false},
+    {label:'Planned — Due Soon',icon:'📋',border:'#ca8a04',bg:'#fff',value:fmtK(plannedAmt),pct:totalAP>0?(plannedAmt/totalAP*100).toFixed(1)+'%':null,meta:plannedCount+' invoices',color:'#ca8a04',heroCard:false},
+    {label:'Consider — Under Review',icon:'💡',border:'#0f766e',bg:'#fff',value:fmtK(considerAmt),pct:totalAP>0?(considerAmt/totalAP*100).toFixed(1)+'%':null,meta:considerCount+' invoices',color:'#0f766e',heroCard:false}
   ].map(function(k){
     if(k.heroCard){
       return '<div style="background:'+k.bg+';border-radius:14px;padding:22px 24px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(37,99,235,.3)">'+
@@ -592,7 +715,7 @@ function renderOverview(data){
   }).join('');
 
   // Priority donut
-  var pColors=['#dc2626','#d97706','#059669','#64748b'];
+  var pColors=['#e11d48','#ca8a04','#0f766e','#64748b'];
   var pLabels=['🔴 Urgent','🟠 Planned','🟢 Consider','⚫ Blocked'];
   var pVals=[urgentAmt,plannedAmt,considerAmt,blockedAmt];
   var pTotal=pVals.reduce(function(a,b){return a+b;},0);
@@ -645,8 +768,8 @@ function renderOverview(data){
   trendChartInst=new Chart(document.getElementById('trendChart'),{
     type:'bar',
     data:{labels:tK,datasets:[
-      {label:'Total Invoiced',data:tK.map(function(k){return mT[k].total;}),backgroundColor:'#bfdbfe',borderWidth:0,borderRadius:4,order:2},
-      {label:'Paid',data:tK.map(function(k){return mT[k].paid;}),backgroundColor:'#2563eb',borderWidth:0,borderRadius:4,order:1}
+      {label:'Total Invoiced',data:tK.map(function(k){return mT[k].total;}),backgroundColor:'#c7d2fe',borderWidth:0,borderRadius:4,order:2},
+      {label:'Paid',data:tK.map(function(k){return mT[k].paid;}),backgroundColor:'#4f46e5',borderWidth:0,borderRadius:4,order:1}
     ]},
     options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{position:'top',align:'end',labels:{font:chartFont,usePointStyle:true,pointStyle:'circle',padding:14}}},
@@ -660,7 +783,7 @@ function renderOverview(data){
   var bannerHtml='';
   if(odItems.length>0){
     var deep=odItems.filter(function(d){var ms=parseDateMs(d.dueDate);return ms&&(now.getTime()-ms)/86400000>45;});
-    bannerHtml='<div style="background:linear-gradient(135deg,#dc2626,#b91c1c);border-radius:12px;padding:16px 22px;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(220,38,38,.25)">'+
+    bannerHtml='<div style="background:linear-gradient(135deg,#e11d48,#be123c);border-radius:12px;padding:16px 22px;color:#fff;display:flex;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 6px 20px rgba(225,29,72,.2)">'+
       '<div style="font-size:22px">⚠️</div><div style="flex:1">'+
       '<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:.75;margin-bottom:3px">Overdue Risk Alert</div>'+
       '<div style="font-size:13px;font-weight:500">'+odItems.length+' invoice(s) overdue · Total: <strong>'+fmtK(overdueAmt)+'</strong>'+
@@ -681,8 +804,8 @@ function renderOverview(data){
   document.getElementById('urgentTableBody').innerHTML=aItems.map(function(d){
     var dueMs=parseDateMs(d.dueDate);
     var aging='—';
-    if(dueMs){var diff=Math.round((now.getTime()-dueMs)/86400000);aging=diff>0?'<span style="color:#dc2626;font-weight:700">+'+diff+'d overdue</span>':'<span style="color:#059669;font-weight:600">'+Math.abs(diff)+'d left</span>';}
-    var amtC=d.status==='Overdue'?'#dc2626':d.status==='Due Soon'?'#d97706':'var(--text)';
+    if(dueMs){var diff=Math.round((now.getTime()-dueMs)/86400000);aging=diff>0?'<span style="color:#e11d48;font-weight:700">+'+diff+'d overdue</span>':'<span style="color:#0f766e;font-weight:600">'+Math.abs(diff)+'d left</span>';}
+    var amtC=d.status==='Overdue'?'#e11d48':d.status==='Due Soon'?'#ca8a04':'var(--text)';
     return '<tr>'+
       '<td class="tbl-supplier">'+d.supplier+'</td>'+
       '<td class="tbl-inv">'+d.inv+'</td>'+
@@ -744,19 +867,19 @@ function applyMonthlyFilter(){
   var tPaidKpi=data.reduce(function(a,d){return a+d.paid;},0);
   document.getElementById('monthlyKpiRow').innerHTML=
     // Card 1: Total Invoice Amount
-    '<div style="background:#fff;border:1px solid var(--border);border-left:4px solid #2563eb;border-radius:12px;padding:20px 22px;box-shadow:var(--shadow-sm)">'+
+    '<div style="background:#fff;border:1px solid var(--border);border-left:4px solid #4f46e5;border-radius:12px;padding:20px 22px;box-shadow:var(--shadow-sm)">'+
       '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">📄 Total Invoice Amount</div>'+
-      '<div style="font-size:30px;font-weight:800;color:#2563eb;letter-spacing:-.6px">'+fmtK(tInvoice)+'</div>'+
+      '<div style="font-size:30px;font-weight:800;color:#4f46e5;letter-spacing:-.6px">'+fmtK(tInvoice)+'</div>'+
       '<div style="font-size:11px;color:var(--muted);margin-top:5px">'+data.length+' invoices</div>'+
     '</div>'+
     // Card 2: Total Paid
-    '<div style="background:#fff;border:1px solid var(--border);border-left:4px solid #059669;border-radius:12px;padding:20px 22px;box-shadow:var(--shadow-sm)">'+
+    '<div style="background:#fff;border:1px solid var(--border);border-left:4px solid #0f766e;border-radius:12px;padding:20px 22px;box-shadow:var(--shadow-sm)">'+
       '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px">✅ Total Paid</div>'+
-      '<div style="font-size:30px;font-weight:800;color:#059669;letter-spacing:-.6px">'+fmtK(tPaidKpi)+'</div>'+
+      '<div style="font-size:30px;font-weight:800;color:#0f766e;letter-spacing:-.6px">'+fmtK(tPaidKpi)+'</div>'+
       '<div style="font-size:11px;color:var(--muted);margin-top:5px">'+(tInvoice>0?'~'+(tPaidKpi/tInvoice*100).toFixed(1)+'% of total invoiced':'—')+'</div>'+
     '</div>'+
     // Card 3: Total Pending (with breakdown)
-    '<div style="background:linear-gradient(135deg,#dc2626,#b91c1c);border-radius:12px;padding:20px 22px;box-shadow:0 6px 20px rgba(220,38,38,.25);position:relative;overflow:hidden">'+
+    '<div style="background:linear-gradient(135deg,#e11d48,#be123c);border-radius:12px;padding:20px 22px;box-shadow:0 6px 20px rgba(225,29,72,.2);position:relative;overflow:hidden">'+
       '<div style="position:absolute;right:-8px;top:-8px;font-size:52px;opacity:.12">⏳</div>'+
       '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:rgba(255,255,255,.65);margin-bottom:8px">⏳ Total Pending</div>'+
       '<div style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-.6px;margin-bottom:10px">'+fmtK(total)+'</div>'+
@@ -784,15 +907,15 @@ function applyMonthlyFilter(){
     return (parseDateMs(a.dueDate)||9999999999999)-(parseDateMs(b.dueDate)||9999999999999);
   });
   document.getElementById('monthlyTableBody').innerHTML=data.map(function(d,i){
-    var amtC=d.status==='Overdue'?'#dc2626':d.status==='Due Soon'?'#d97706':'var(--text)';
+    var amtC=d.status==='Overdue'?'#e11d48':d.status==='Due Soon'?'#ca8a04':'var(--text)';
     return '<tr>'+
       '<td style="color:var(--muted);font-size:11px;text-align:right;width:32px">'+(i+1)+'</td>'+
       '<td class="tbl-supplier">'+d.supplier+'</td>'+
       '<td class="tbl-inv">'+d.inv+'</td>'+
       '<td class="tbl-date">'+d.dueDate+'</td>'+
       '<td class="amt">'+fmt(d.amount)+'</td>'+
-      '<td class="amt" style="color:#dc2626;font-weight:500">'+(d.paid>0?'−'+fmt(d.paid):'$0')+'</td>'+
-      '<td class="amt" style="color:#2563eb;font-weight:600">'+(d.pending>0?fmt(d.pending):'$0')+'</td>'+
+      '<td class="amt" style="color:#e11d48;font-weight:500">'+(d.paid>0?'−'+fmt(d.paid):'$0')+'</td>'+
+      '<td class="amt" style="color:#4f46e5;font-weight:600">'+(d.pending>0?fmt(d.pending):'$0')+'</td>'+
       '<td class="center">'+badge(d.status)+'</td>'+
       '<td style="white-space:nowrap">'+d.priority+'</td>'+
       '<td class="tbl-date center">'+(d.pmtDate||'—')+'</td>'+
@@ -881,9 +1004,9 @@ function renderAging(){
   if(agingSupInst){agingSupInst.destroy();agingSupInst=null;}
   var now=new Date().getTime();
   var bDefs=[
-    {label:'Not Yet Due',hex:'#2563eb',items:[]},
-    {label:'0–30 Days OD',hex:'#d97706',items:[]},
-    {label:'31–60 Days OD',hex:'#dc2626',items:[]},
+    {label:'Not Yet Due',hex:'#4f46e5',items:[]},
+    {label:'0–30 Days OD',hex:'#ca8a04',items:[]},
+    {label:'31–60 Days OD',hex:'#e11d48',items:[]},
     {label:'61–90 Days OD',hex:'#7f1d1d',items:[]},
     {label:'Blocked / N/A',hex:'#94a3b8',items:[]}
   ];
@@ -932,7 +1055,7 @@ function renderAging(){
   var pRows=allData.filter(function(d){return d.pending>0;});
   var sOut=[];pRows.forEach(function(d){if(sOut.indexOf(d.supplier)<0) sOut.push(d.supplier);});
   var sVals=sOut.map(function(s){return pRows.filter(function(d){return d.supplier===s;}).reduce(function(a,d){return a+d.pending;},0);});
-  var bP=['#1e40af','#2563eb','#3b82f6','#60a5fa','#93c5fd','#bfdbfe','#dbeafe','#eff6ff'];
+  var bP=['#3730a3','#4f46e5','#6366f1','#818cf8','#a5b4fc','#c7d2fe','#eef2ff','#eef2ff'];
   agingSupInst=new Chart(document.getElementById('agingSupplier'),{
     type:'bar',
     data:{labels:sOut.map(function(s){return s.length>22?s.slice(0,20)+'…':s;}),datasets:[{label:'Outstanding USD',data:sVals,backgroundColor:sOut.map(function(s,i){return bP[i%bP.length];}),borderWidth:0,borderRadius:3}]},
@@ -942,7 +1065,7 @@ function renderAging(){
   document.getElementById('agingTableBody').innerHTML=allData.filter(function(d){return d.pending>0;}).map(function(d){
     var dueMs=parseDateMs(d.dueDate);var dH='<span style="color:var(--muted)">N/A</span>';var bB=badge('Blocked');
     if(dueMs){var diff=Math.round((new Date().getTime()-dueMs)/86400000);
-      dH='<span style="color:'+(diff>0?'#dc2626':'#059669')+';font-weight:700">'+( diff>0?'+':'')+diff+' days</span>';
+      dH='<span style="color:'+(diff>0?'#e11d48':'#0f766e')+';font-weight:700">'+( diff>0?'+':'')+diff+' days</span>';
       bB=diff>60?'<span class="badge badge-overdue">61–90 days</span>':diff>30?'<span class="badge badge-overdue">31–60 days</span>':diff>0?'<span class="badge badge-overdue">0–30 days OD</span>':diff>-7?'<span class="badge badge-duesoon">Due Soon</span>':'<span class="badge badge-pending">Not Yet Due</span>';
     }
     return '<tr>'+
@@ -970,8 +1093,8 @@ function renderDetailTable(data){
       '<td class="tbl-date">'+d.invDate+'</td>'+
       '<td class="tbl-date">'+d.dueDate+'</td>'+
       '<td class="amt">'+fmt(d.amount)+'</td>'+
-      '<td class="amt" style="color:#dc2626;font-weight:500">'+(d.paid>0?'−'+fmt(d.paid):'$0')+'</td>'+
-      '<td class="amt" style="color:'+(d.pending>0?'#2563eb':'var(--muted)')+'">'+fmt(d.pending)+'</td>'+
+      '<td class="amt" style="color:#e11d48;font-weight:500">'+(d.paid>0?'−'+fmt(d.paid):'$0')+'</td>'+
+      '<td class="amt" style="color:'+(d.pending>0?'#4f46e5':'var(--muted)')+'">'+fmt(d.pending)+'</td>'+
       '<td class="center">'+badge(d.status)+'</td>'+
       '<td style="white-space:nowrap">'+d.priority+'</td>'+
       '<td class="tbl-date center">'+(d.pmtDate||'—')+'</td>'+
