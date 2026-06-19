@@ -332,6 +332,24 @@ tr.total-row td.total-amt.amt-pending{color:var(--accent)}
     </div>
   </div>
 
+  <!-- Overdue Risk Banner -->
+  <div id="overdueRiskBanner" style="margin-bottom:18px"></div>
+
+  <!-- Action Required Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <span class="table-title">⚠️ Action Required — Pending Invoices</span>
+      <span id="actionCount" style="font-size:11px;color:var(--muted);margin-left:8px"></span>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Supplier</th><th>Invoice</th><th>Due Date</th>
+        <th class="th-amt">Pending (USD)</th><th>Status</th><th>Priority</th><th>Aging</th><th>Notes</th>
+      </tr></thead>
+      <tbody id="urgentTableBody"></tbody>
+    </table>
+  </div>
+
 </div>
 
 <!-- MONTHLY PAYABLES -->
